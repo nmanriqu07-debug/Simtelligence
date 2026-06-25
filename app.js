@@ -522,6 +522,8 @@ const PROFILES = {
 // ============================================================
 // 6. STATE
 // ============================================================
+const ROUND_DURATION_SECONDS = 10 * 60; // 10 minutes per round
+
 const STATE = {
   playerName: '',
   currentRound: 0,
@@ -539,7 +541,9 @@ const STATE = {
   roundScores: [],
   bonuses: [],
   panelCompletion: {},
-  participants: []
+  participants: [],
+  timerSeconds: ROUND_DURATION_SECONDS,
+  timerInterval: null
 };
 
 // Nav structure per round
@@ -1244,6 +1248,7 @@ function showFeedback(option, varied) {
 }
 
 function endRound() {
+  stopRoundTimer();
   markPanelComplete('decisions');
   const round = GAME_DATA.rounds[STATE.currentRound];
   STATE.kpiHistory.push({ ...STATE.kpis });
@@ -1306,6 +1311,7 @@ function advanceRound() {
   showPanel('rdo-chat');
   renderRDOChat();
   updateScoreDisplay();
+  startRoundTimer();
 }
 
 // ============================================================
@@ -1390,6 +1396,7 @@ function renderKPIMap() {
 // 17. DEBRIEF
 // ============================================================
 function showDebrief() {
+  stopRoundTimer();
   const finalBonuses = calculateBonuses();
   finalBonuses.forEach(b => { STATE.bonuses.push(b); STATE.score += b.points; });
   updateScoreDisplay();
@@ -1570,7 +1577,55 @@ function renderFacilitatorView() {
 }
 
 // ============================================================
-// 19. INIT
+// 19. ROUND TIMER
+// ============================================================
+function startRoundTimer() {
+  stopRoundTimer();
+  STATE.timerSeconds = ROUND_DURATION_SECONDS;
+  updateTimerDisplay();
+  document.getElementById('sidebar-timer').classList.remove('timer-expired');
+  STATE.timerInterval = setInterval(() => {
+    STATE.timerSeconds--;
+    updateTimerDisplay();
+    if (STATE.timerSeconds <= 0) {
+      stopRoundTimer();
+      onTimerExpired();
+    }
+  }, 1000);
+}
+
+function stopRoundTimer() {
+  if (STATE.timerInterval) {
+    clearInterval(STATE.timerInterval);
+    STATE.timerInterval = null;
+  }
+}
+
+function updateTimerDisplay() {
+  const mins = Math.floor(Math.abs(STATE.timerSeconds) / 60);
+  const secs = Math.abs(STATE.timerSeconds) % 60;
+  document.getElementById('timer-display').textContent =
+    String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+
+  const pct = Math.max(0, (STATE.timerSeconds / ROUND_DURATION_SECONDS) * 100);
+  const bar = document.getElementById('timer-bar');
+  bar.style.width = pct + '%';
+
+  const timerEl = document.getElementById('sidebar-timer');
+  timerEl.classList.toggle('timer-warning', STATE.timerSeconds <= 120 && STATE.timerSeconds > 0);
+  timerEl.classList.toggle('timer-critical', STATE.timerSeconds <= 30 && STATE.timerSeconds > 0);
+}
+
+function onTimerExpired() {
+  document.getElementById('sidebar-timer').classList.add('timer-expired');
+  document.getElementById('timer-display').textContent = '00:00';
+  document.getElementById('timer-bar').style.width = '0%';
+  // Non-blocking alert so the player can still finish in-progress steps
+  setTimeout(() => alert("⏱ Time's up for this round! Wrap up your current decision and move to the next quarter."), 100);
+}
+
+// ============================================================
+// 20. INIT
 // ============================================================
 document.addEventListener('DOMContentLoaded', () => {
   generateMockParticipants();
@@ -1591,6 +1646,7 @@ document.addEventListener('DOMContentLoaded', () => {
     showPanel('rdo-chat');
     renderRDOChat();
     updateScoreDisplay();
+    startRoundTimer();
   });
 
   // Enter key on login
