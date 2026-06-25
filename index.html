@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>District Decisions — A District Manager Simulation</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ═══════════════════════════════════════════
+       SCREEN: LOGIN
+  ════════════════════════════════════════════ -->
+  <section id="screen-login" class="screen active">
+    <div class="login-left">
+      <div class="login-dots"></div>
+      <div class="login-blob"></div>
+      <div class="login-content">
+        <h1 class="login-welcome">Welcome!</h1>
+        <p class="login-tagline">Let's get started</p>
+        <div class="login-logo-badge">
+          <div class="logo-icon">
+            <svg viewBox="0 0 80 80" width="80" height="80">
+              <circle cx="40" cy="40" r="38" fill="#C8102E" stroke="#fff" stroke-width="3"/>
+              <text x="40" y="28" text-anchor="middle" fill="#FFB800" font-size="9" font-weight="bold" font-family="Arial">DISTRICT</text>
+              <text x="40" y="44" text-anchor="middle" fill="#fff" font-size="13" font-weight="900" font-family="Arial">DECISIONS</text>
+              <text x="40" y="58" text-anchor="middle" fill="#FFB800" font-size="8" font-family="Arial">SIMULATION</text>
+            </svg>
+          </div>
+          <div class="logo-rings">
+            <span class="ring ring-1"></span>
+            <span class="ring ring-2"></span>
+            <span class="ring ring-3"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="login-right">
+      <div class="login-form-wrap">
+        <div class="login-brand">
+          <div class="brand-d">D</div>
+          <span class="brand-name">District<br>Decisions</span>
+        </div>
+        <div class="form-group">
+          <label>Session ID</label>
+          <input type="text" id="input-session" placeholder="e.g. DM-2025" autocomplete="off" />
+        </div>
+        <div class="form-group">
+          <label>Your Name</label>
+          <input type="text" id="input-name" placeholder="First Last" autocomplete="off" />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="input-password" placeholder="••••••••" />
+        </div>
+        <button class="btn-login" id="btn-login">Log in</button>
+        <div class="login-facilitator-link">
+          <span>Facilitator? </span>
+          <a href="#" id="link-facilitator">Enter Facilitator Mode</a>
+        </div>
+        <p class="login-hint">Hint: any name / password: <strong>apex2025</strong></p>
+      </div>
+      <div class="login-powered">
+        Powered by <strong>Simtelligence</strong>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       SCREEN: GAME (shared layout for all rounds)
+  ════════════════════════════════════════════ -->
+  <section id="screen-game" class="screen">
+
+    <!-- TOP BAR -->
+    <header id="top-bar">
+      <div class="top-left">
+        <span id="round-badge" class="round-badge">Round 1</span>
+        <div class="progress-wrap">
+          <span id="progress-label" class="progress-label">Part 1</span>
+          <div class="progress-bar-outer">
+            <div id="progress-bar" class="progress-bar-inner" style="width:0%"></div>
+          </div>
+          <span id="progress-steps" class="progress-steps">0 / 5</span>
+        </div>
+      </div>
+      <div class="top-center">
+        <div class="top-logo">
+          <div class="top-logo-d">D</div>
+          <span>District Decisions</span>
+        </div>
+      </div>
+      <div class="top-right">
+        <span id="player-name-display" class="player-name-chip"></span>
+        <button class="btn-facilitator-toggle" id="btn-fac-toggle" title="Facilitator View">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Facilitator
+        </button>
+      </div>
+    </header>
+
+    <div id="game-body">
+
+      <!-- LEFT SIDEBAR -->
+      <aside id="sidebar">
+        <div class="sidebar-scenario">
+          <div id="sidebar-quarter" class="sidebar-quarter">Q1</div>
+          <div id="sidebar-round-name" class="sidebar-round-name">The Slow Start</div>
+        </div>
+        <nav id="sidebar-nav">
+          <!-- Rendered by JS -->
+        </nav>
+        <div class="sidebar-score-panel">
+          <div class="sidebar-score-label">Score</div>
+          <div id="sidebar-score" class="sidebar-score-value">0</div>
+          <div id="sidebar-band" class="sidebar-score-band">In Development</div>
+        </div>
+      </aside>
+
+      <!-- MAIN CONTENT -->
+      <main id="main-content">
+
+        <!-- ── PANEL: Store Review ── -->
+        <div id="panel-store-review" class="panel hidden">
+          <div class="panel-header">
+            <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+            <h2>Store Review</h2>
+          </div>
+          <div class="store-review-layout">
+            <div id="store-list" class="store-list"></div>
+            <div id="store-detail" class="store-detail"></div>
+          </div>
+          <div class="panel-footer">
+            <button class="btn-continue" id="btn-store-continue">Continue <span>→</span></button>
+          </div>
+        </div>
+
+        <!-- ── PANEL: Financial Analysis ── -->
+        <div id="panel-financial" class="panel hidden">
+          <div class="panel-header">
+            <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            <h2>Financial Analysis</h2>
+          </div>
+          <div class="financial-layout">
+            <div class="financial-left">
+              <div class="analysis-card">
+                <h3 id="fin-period-label">Period 1</h3>
+                <div id="fin-highlights" class="fin-highlights"></div>
+                <div class="notes-label">Notes</div>
+                <textarea id="fin-notes" class="fin-notes" placeholder="Add notes here..."></textarea>
+              </div>
+            </div>
+            <div class="financial-right">
+              <h3 class="pl-title">Profit &amp; Loss Account</h3>
+              <div class="pl-tabs" id="pl-tabs">
+                <button class="pl-tab active" data-store="district">District</button>
+                <button class="pl-tab" data-store="A">Store A</button>
+                <button class="pl-tab" data-store="B">Store B</button>
+                <button class="pl-tab" data-store="C">Store C</button>
+                <button class="pl-tab" data-store="D">Store D</button>
+              </div>
+              <div id="pl-table-wrap" class="pl-table-wrap">
+                <!-- rendered by JS -->
+              </div>
+            </div>
+          </div>
+          <div class="panel-footer">
+            <button class="btn-continue" id="btn-fin-continue">Continue <span>→</span></button>
+          </div>
+        </div>
+
+        <!-- ── PANEL: RDO Chat ── -->
+        <div id="panel-rdo-chat" class="panel hidden">
+          <div class="panel-header">
+            <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <h2>RDO Chat</h2>
+          </div>
+          <div class="chat-layout">
+            <div class="chat-main">
+              <div id="chat-messages" class="chat-messages"></div>
+              <div id="chat-choices" class="chat-choices"></div>
+              <button class="btn-send hidden" id="btn-send">+ Send</button>
+            </div>
+            <div class="chat-sidebar">
+              <div class="manager-impact-card">
+                <div class="mi-header">Manager Impact</div>
+                <div id="mi-question-label" class="mi-question-label">Question 1/5</div>
+                <div class="mi-bar-wrap">
+                  <div id="mi-bar" class="mi-bar" style="width:20%"></div>
+                </div>
+                <div id="mi-questions" class="mi-questions"></div>
+                <div class="mi-footer">
+                  <span class="mi-label">Manager Capability</span>
+                  <span id="mi-score" class="mi-score">7.0/10</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="panel-footer">
+            <button class="btn-continue hidden" id="btn-chat-continue">Continue <span>→</span></button>
+          </div>
+        </div>
+
+        <!-- ── PANEL: District Decisions ── -->
+        <div id="panel-decisions" class="panel hidden">
+          <div class="panel-header">
+            <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <h2>District Decisions</h2>
+          </div>
+
+          <div id="decisions-container">
+            <div id="decision-scenario" class="decision-scenario"></div>
+            <div id="decision-constraints" class="decision-constraints"></div>
+            <div id="decision-prompt" class="decision-prompt"></div>
+            <div id="decision-cards" class="decision-cards"></div>
+          </div>
+
+          <!-- Feedback Overlay -->
+          <div id="feedback-overlay" class="feedback-overlay hidden">
+            <div class="feedback-card">
+              <div class="feedback-header">
+                <span id="fb-option-label" class="fb-option-label"></span>
+                <span id="fb-behavior-badge" class="fb-behavior-badge"></span>
+              </div>
+              <p id="fb-flavor" class="fb-flavor"></p>
+              <div id="fb-kpis" class="fb-kpis"></div>
+              <div id="fb-variance" class="fb-variance"></div>
+              <div class="fb-score-row">
+                <span>Decision Score:</span>
+                <span id="fb-score" class="fb-score-num"></span>
+              </div>
+              <button class="btn-next" id="btn-next-decision">Next →</button>
+            </div>
+          </div>
+
+          <!-- Round Summary Overlay -->
+          <div id="round-summary" class="round-summary hidden">
+            <div class="rs-card">
+              <div class="rs-header">Quarter Complete</div>
+              <div id="rs-quarter" class="rs-quarter"></div>
+              <div id="rs-kpis" class="rs-kpis"></div>
+              <div id="rs-bonuses" class="rs-bonuses"></div>
+              <div class="rs-total-row">
+                <span>Round Score:</span>
+                <span id="rs-score" class="rs-total-score"></span>
+              </div>
+              <button class="btn-next" id="btn-next-round">Next Quarter →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── PANEL: KPI Map ── -->
+        <div id="panel-kpi-map" class="panel hidden">
+          <div class="panel-header">
+            <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            <h2>KPI Map</h2>
+          </div>
+          <div class="kpi-map-desc">
+            <p>This map shows how your decisions connect to outcomes. Hover any node to see its relationships.</p>
+          </div>
+          <div id="kpi-map-canvas" class="kpi-map-canvas">
+            <!-- SVG rendered by JS -->
+          </div>
+          <div class="panel-footer">
+            <button class="btn-continue" id="btn-kpi-continue">Continue <span>→</span></button>
+          </div>
+        </div>
+
+        <!-- ── PANEL: Debrief ── -->
+        <div id="panel-debrief" class="panel hidden">
+          <div class="panel-header">
+            <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+            <h2>Debrief Summary</h2>
+          </div>
+          <div id="debrief-content" class="debrief-content"></div>
+        </div>
+
+      </main>
+    </div>
+
+    <!-- BOTTOM TOOLBAR -->
+    <footer id="bottom-toolbar">
+      <button class="toolbar-btn" data-panel="rdo-chat" title="RDO Chat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span>Chat</span>
+      </button>
+      <button class="toolbar-btn" data-panel="store-review" title="Store Review">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+        <span>Stores</span>
+      </button>
+      <button class="toolbar-btn" data-panel="financial" title="Financial Analysis">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <span>Finance</span>
+      </button>
+      <button class="toolbar-btn" data-panel="decisions" title="District Decisions">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <span>Decisions</span>
+      </button>
+      <button class="toolbar-btn" data-panel="kpi-map" title="KPI Map">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        <span>KPI Map</span>
+      </button>
+    </footer>
+
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       SCREEN: FACILITATOR
+  ════════════════════════════════════════════ -->
+  <section id="screen-facilitator" class="screen">
+    <header class="fac-header">
+      <button class="btn-back-player" id="btn-back-player">← Player View</button>
+      <h1>Facilitator Dashboard</h1>
+      <div class="fac-round-controls">
+        <button class="btn-fac" id="btn-fac-advance">Advance Round ▶</button>
+        <button class="btn-fac btn-fac-outline" id="btn-fac-reset">Reset Session</button>
+      </div>
+    </header>
+    <div class="fac-body">
+      <div class="fac-panel">
+        <h3>Leaderboard</h3>
+        <div id="fac-leaderboard" class="fac-leaderboard"></div>
+      </div>
+      <div class="fac-panel">
+        <h3>Participant Status</h3>
+        <div id="fac-participants" class="fac-participants"></div>
+      </div>
+      <div class="fac-panel fac-panel-wide">
+        <h3>Decision Distribution — Current Decision</h3>
+        <div id="fac-distribution" class="fac-distribution"></div>
+      </div>
+      <div class="fac-panel fac-panel-wide">
+        <h3>Group Debrief Summary</h3>
+        <div id="fac-debrief" class="fac-debrief-area"></div>
+      </div>
+    </div>
+  </section>
+
+</div><!-- /#app -->
+
+<script src="app.js"></script>
+</body>
+</html>
