@@ -406,6 +406,51 @@ html, body { height: 100%; font-family: 'Segoe UI', system-ui, -apple-system, sa
 }
 .btn-go:hover { background: rgba(255,255,255,0.25); }
 
+.sidebar-timer {
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.15);
+}
+.timer-label {
+  font-size: 10px;
+  color: rgba(255,255,255,0.5);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 4px;
+}
+.timer-display {
+  font-size: 26px;
+  font-weight: 900;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  margin-bottom: 6px;
+  transition: color 0.3s;
+}
+.timer-bar-wrap {
+  height: 4px;
+  background: rgba(255,255,255,0.15);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.timer-bar-inner {
+  height: 100%;
+  width: 100%;
+  background: #16A34A;
+  border-radius: 2px;
+  transition: width 1s linear, background 0.3s;
+}
+.sidebar-timer.timer-warning .timer-display { color: #FFB800; }
+.sidebar-timer.timer-warning .timer-bar-inner { background: #FFB800; }
+.sidebar-timer.timer-critical .timer-display { color: #ef4444; animation: timer-pulse 0.6s ease-in-out infinite alternate; }
+.sidebar-timer.timer-critical .timer-bar-inner { background: #ef4444; }
+.sidebar-timer.timer-expired .timer-display { color: #ef4444; }
+.sidebar-timer.timer-expired .timer-bar-inner { background: #ef4444; width: 0%; }
+@keyframes timer-pulse {
+  from { opacity: 1; }
+  to   { opacity: 0.45; }
+}
+
 .sidebar-score-panel {
   padding: 16px;
   border-top: 1px solid rgba(255,255,255,0.15);
